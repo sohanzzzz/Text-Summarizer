@@ -9,6 +9,12 @@ from fastapi.staticfiles import StaticFiles
 
 app=FastAPI(title="Text Summarizer",description="Text Summarizer using T5", version="1.0")
 
+app.mount(
+    "/static",
+    StaticFiles(directory="static"),
+    name="static"
+)
+
 #model and tokenizer
 model = T5ForConditionalGeneration.from_pretrained("./saved_summary_model")
 tokenizer = T5Tokenizer.from_pretrained("./saved_summary_model")
@@ -24,7 +30,7 @@ else:
 model.to(device)
 
 #templating
-templates=Jinja2Templates(directory=".")
+templates=Jinja2Templates(directory="templates")
 
 #input Schema
 class DialogueInput(BaseModel):
@@ -70,6 +76,9 @@ async def Summarize(dialogue_input: DialogueInput):
     summary=summarize_dialogue(dialogue_input.dialogue)
     return summary
 
-@app.get("/",response_class=HTMLResponse)
+@app.get("/", response_class=HTMLResponse)
 async def home(request: Request):
-    return templates.TemplateResponse("index.html",{"request": request})
+    return templates.TemplateResponse(
+        request=request,
+        name="index.html"
+    )
