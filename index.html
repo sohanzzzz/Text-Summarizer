@@ -1,0 +1,170 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Briefly — AI Text Summarizer</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <header class="navbar">
+        <a href="/" class="brand">
+            <span class="brand-icon">B.</span>
+            <span>briefly<span class="brand-dot">.</span></span>
+        </a>
+
+        <span class="nav-label">AI POWERED TEXT SUMMARIZER</span>
+    </header>
+
+    <main class="main-container">
+
+        <section class="hero">
+            <span class="eyebrow">
+                <span class="status-dot"></span>
+                INTELLIGENT TEXT PROCESSING
+            </span>
+
+            <h1>
+                Less reading.<br>
+                <span>More understanding.</span>
+            </h1>
+
+            <p class="hero-description">
+                Turn lengthy content into meaningful summaries.
+                Paste your text, let AI do the reading, and focus
+                on what matters.
+            </p>
+        </section>
+
+        <section class="workspace">
+
+            <div class="input-panel">
+                <div class="section-heading">
+                    <div>
+                        <span class="step-label">01 / INPUT</span>
+                        <h2>Your content</h2>
+                    </div>
+                    <span class="helper-text">Paste or write your text below</span>
+                </div>
+
+                <form id="summarization-form">
+
+                    <div class="input-wrapper">
+                        <textarea
+                            id="dialogue-input"
+                            placeholder="Start writing or paste your content here..."
+                            required
+                        ></textarea>
+
+                        <div class="input-footer">
+                            <span id="character-count">0 characters</span>
+                            <span>English text supported</span>
+                        </div>
+                    </div>
+
+                    <button type="submit" id="summarize-button">
+                        <span class="button-text">Generate summary</span>
+                        <span class="button-arrow">↗</span>
+                    </button>
+
+                </form>
+            </div>
+
+            <div class="output-section">
+
+                <div class="section-heading">
+                    <div>
+                        <span class="step-label">02 / OUTPUT</span>
+                        <h2>Your summary</h2>
+                    </div>
+
+                    <span class="output-tag">AI GENERATED</span>
+                </div>
+
+                <div id="summary-output" class="summary-box">
+
+                    <div id="empty-state">
+                        <span class="empty-icon">✳</span>
+                        <h3>Your summary will appear here</h3>
+                        <p>
+                            Your key ideas, simplified and organized.
+                        </p>
+                    </div>
+
+                    <p id="summary-text" aria-live="polite"></p>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <footer class="footer">
+            <span>BRIEFLY © 2026</span>
+            <span>Powered by Hugging Face Transformers</span>
+        </footer>
+
+    </main>
+
+    <script>
+        const form = document.getElementById("summarization-form");
+        const dialogueInput = document.getElementById("dialogue-input");
+        const summaryText = document.getElementById("summary-text");
+        const submitButton = document.getElementById("summarize-button");
+        const emptyState = document.getElementById("empty-state");
+        const characterCount = document.getElementById("character-count");
+
+        dialogueInput.addEventListener("input", () => {
+            const count = dialogueInput.value.length;
+            characterCount.textContent = `${count.toLocaleString()} characters`;
+        });
+
+        form.addEventListener("submit", async (e) => {
+            e.preventDefault();
+
+            const dialogue = dialogueInput.value.trim();
+
+            if (!dialogue) return;
+
+            emptyState.style.display = "none";
+            summaryText.textContent = "Analyzing your content...";
+            summaryText.classList.add("processing");
+
+            submitButton.disabled = true;
+            submitButton.querySelector(".button-text").textContent = "Processing...";
+
+            try {
+                const response = await fetch("/summarize/", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({ dialogue })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`Server error: ${response.status}`);
+                }
+
+                const data = await response.json();
+
+                summaryText.textContent =
+                    data.summary || "No summary returned.";
+
+            } catch (err) {
+                summaryText.textContent = `Something went wrong: ${err.message}`;
+            } finally {
+                summaryText.classList.remove("processing");
+                submitButton.disabled = false;
+                submitButton.querySelector(".button-text").textContent = "Generate summary";
+            }
+        });
+    </script>
+
+</body>
+</html>
