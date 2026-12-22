@@ -1,0 +1,12 @@
+# Trained model files
+saved_summary_model/
+
+# Model weights
+*.safetensors
+*.bin
+*.pt
+*.pth
+
+# Checkpoints
+results/
+checkpoint-*/
