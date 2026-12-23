@@ -19,10 +19,11 @@ app.mount(
     name="static"
 )
 
-#model and tokenizer
-model = T5ForConditionalGeneration.from_pretrained("./saved_summary_model")
-tokenizer = T5Tokenizer.from_pretrained("./saved_summary_model")
+BASE_DIR = Path(__file__).resolve().parent
+MODEL_PATH = BASE_DIR / "saved_summary_model"
 
+tokenizer = T5Tokenizer.from_pretrained(str(MODEL_PATH))
+model = T5ForConditionalGeneration.from_pretrained(str(MODEL_PATH))
 #device selection 
 import torch
 if torch.backends.mps.is_available():
