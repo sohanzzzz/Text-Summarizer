@@ -11,6 +11,8 @@ from pathlib import Path
 import tempfile
 import os
 from document_processor import extract_text
+from dotenv import load_dotenv
+load_dotenv()
 app=FastAPI(title="Text Summarizer",description="Text Summarizer using T5", version="1.0")
 
 app.mount(
@@ -19,11 +21,20 @@ app.mount(
     name="static"
 )
 
-BASE_DIR = Path(__file__).resolve().parent
-MODEL_PATH = BASE_DIR / "saved_summary_model"
+import os
 
-tokenizer = T5Tokenizer.from_pretrained(str(MODEL_PATH))
-model = T5ForConditionalGeneration.from_pretrained(str(MODEL_PATH))
+HF_REPO_ID = "Sohanz/t5-text-summarizer"
+HF_TOKEN = os.getenv("HF_TOKEN")
+
+tokenizer = T5Tokenizer.from_pretrained(
+    HF_REPO_ID,
+    token=HF_TOKEN
+)
+
+model = T5ForConditionalGeneration.from_pretrained(
+    HF_REPO_ID,
+    token=HF_TOKEN
+)
 #device selection 
 import torch
 if torch.backends.mps.is_available():
