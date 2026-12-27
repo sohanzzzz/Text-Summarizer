@@ -23,17 +23,14 @@ app.mount(
 
 import os
 
-HF_REPO_ID = "Sohanz/t5-text-summarizer"
-HF_TOKEN = os.getenv("HF_TOKEN")
+
 
 tokenizer = T5Tokenizer.from_pretrained(
-    HF_REPO_ID,
-    token=HF_TOKEN
+    "./saved_summary_model" 
 )
 
 model = T5ForConditionalGeneration.from_pretrained(
-    HF_REPO_ID,
-    token=HF_TOKEN
+    "./saved_summary_model"
 )
 #device selection 
 import torch
@@ -57,7 +54,7 @@ def clean_data(text):
     text=re.sub(r"\r\n"," ",text)
     text=re.sub(r"\s+"," ",text)
     text=re.sub(r"\<.*?>"," ",text)
-    text = text.strip().lower()
+    text = text.strip()
     return text
 
 def summarize_dialogue(dialogue):
