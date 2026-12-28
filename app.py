@@ -54,7 +54,7 @@ def clean_data(text):
     text=re.sub(r"\r\n"," ",text)
     text=re.sub(r"\s+"," ",text)
     text=re.sub(r"\<.*?>"," ",text)
-    text = text.strip()
+    text = text.strip().lower()
     return text
 
 def summarize_dialogue(dialogue):
@@ -148,3 +148,4 @@ async def home(request: Request):
         request=request,
         name="index.html"
     )
+

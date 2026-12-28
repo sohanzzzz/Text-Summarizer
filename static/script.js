@@ -57,7 +57,7 @@ summarizeButton.addEventListener("click", async (event) => {
             formData.append("file", file);
 
             response = await fetch(
-                "http://127.0.0.1:8000/summarize-file/",
+                "/summarize-file/",
                 {
                     method: "POST",
                     body: formData
@@ -68,7 +68,7 @@ summarizeButton.addEventListener("click", async (event) => {
 
             // Text summarization
             response = await fetch(
-                "http://127.0.0.1:8000/summarize/",
+                "/summarize/",
                 {
                     method: "POST",
                     headers: {
